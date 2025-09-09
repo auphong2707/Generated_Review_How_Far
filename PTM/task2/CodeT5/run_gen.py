@@ -104,6 +104,13 @@ def eval_bleu_epoch(args, eval_data, eval_examples, model, tokenizer, split_tag,
     for batch in tqdm(eval_dataloader, total=len(eval_dataloader), desc="Eval bleu for {} set".format(split_tag)):
         source_ids = batch[0].to(args.device)
         source_mask = source_ids.ne(tokenizer.pad_token_id)
+        
+        print('Printing eval datapoint...')
+        print("Encoded source: ", source_ids[0])
+        print("Decoded source: ", tokenizer.decode(source_ids[0]))
+        
+        print("Source masks: ", source_mask)
+
         with torch.no_grad():
             if args.model_type == 'roberta':
                 preds = model(source_ids=source_ids, source_mask=source_mask)
@@ -245,6 +252,15 @@ def main():
             for step, batch in enumerate(bar):
                 batch = tuple(t.to(args.device) for t in batch)
                 source_ids, target_ids = batch
+                
+                if step % 100 == 0:
+                    print("Printing data points...")
+                    print("Encoded source: ", source_ids[0])
+                    print("Decoded source: ", tokenizer.decode(source_ids[0]))
+                
+                    print("Encoded target: ", target_ids[0])
+                    print("Decoded target: ", tokenizer.decode(target_ids[0]))
+
                 source_mask = source_ids.ne(tokenizer.pad_token_id)
                 target_mask = target_ids.ne(tokenizer.pad_token_id)
 
